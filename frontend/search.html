@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search — Saudi Energy Company Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-shell {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 1000px;
+            margin: 30px auto 0;
+            box-shadow: 0 10px 30px rgba(0, 30, 60, 0.15);
+            text-align: left;
+        }
+        .dashboard-shell h2 {
+            margin-top: 0;
+            color: #023f8a;
+        }
+        .dashboard-shell p.dash-sub {
+            color: #555;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <img src="images/logo new.png" alt="Saudi Energy Company Logo">
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="register.html">Register</a>
+            <a href="search.html">Search</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+    </header>
+
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Search</span>
+            <h1>Find a Registered Record</h1>
+            <p>Enter a National ID number below to instantly retrieve registered information.</p>
+        </div>
+    </section>
+
+    <section style="padding-bottom:90px;">
+        <div class="container">
+            <div class="form-shell">
+                <h2>Search by National ID</h2>
+                <p class="form-sub">Enter a valid 10-digit National ID number.</p>
+
+                <div class="field" id="f-search">
+                    <label for="searchId">National ID Number</label>
+                    <input type="text" id="searchId" placeholder="e.g. 1000000001" inputmode="numeric" maxlength="10">
+                    <span class="error">Please enter a valid 10-digit National ID.</span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="searchBtn" class="btn btn-primary">Search</button>
+                </div>
+
+                <div id="resultBox" style="display:none; margin-top:25px;"></div>
+            </div>
+
+            <div id="dashboardBox" class="dashboard-shell">
+                <h2>Registration overview</h2>
+                <p class="dash-sub" id="statsTotal">Loading...</p>
+                <table class="result-table" id="statsTable"></table>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-col">
+                <img src="images/logo new.png" alt="Saudi Energy Company Logo" class="footer-logo">
+                <h3>Saudi Energy Company</h3>
+                <p>A simple web portal built for the 2026 cooperative training program.</p>
+            </div>
+            <div class="footer-col">
+                <h3>About</h3>
+                <p>Saudi Energy Company provides electricity and energy
+                    services across the Kingdom. This portal is used to
+                    manage customer registration records.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <a href="index.html">Home</a>
+                <a href="register.html">Register</a>
+                <a href="search.html">Search</a>
+            </div>
+            <div class="footer-col">
+                <h3>Support</h3>
+                <p>Phone: 800 124 0000</p>
+                <p>Email: support@sec-portal.sa</p>
+                <p>Working hours: Sunday - Thursday, 7 AM - 3 PM</p>
+            </div>
+        </div>
+        <p class="copyright">&copy; 2026 Saudi Energy Company. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        requireLogin();
+
+        function escapeHtml(value) {
+            return String(value == null ? "" : value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function loadStats() {
+            authFetch("/api/stats")
+                .then(function (r) { return r.json(); })
+                .then(function (s) {
+                    document.getElementById("statsTotal").textContent = s.total + " registered customers";
+                    document.getElementById("statsTable").innerHTML = s.byRegion.map(function (r) {
+                        return "<tr><td>" + escapeHtml(r.region) + "</td><td>" + r.count + "</td></tr>";
+                    }).join("");
+                })
+                .catch(function () {
+                    document.getElementById("statsTotal").textContent = "Could not load statistics.";
+                });
+        }
+        loadStats();
+
+        document.getElementById("searchBtn").addEventListener("click", function () {
+            const enteredId = document.getElementById("searchId").value.trim();
+            const fieldBox = document.getElementById("f-search");
+            const resultBox = document.getElementById("resultBox");
+            const searchBtn = document.getElementById("searchBtn");
+
+            if (!/^\d{10}$/.test(enteredId)) {
+                fieldBox.classList.add("invalid");
+                resultBox.style.display = "none";
+                return;
+            }
+
+            fieldBox.classList.remove("invalid");
+            searchBtn.disabled = true;
+
+            authFetch("/api/search/" + encodeURIComponent(enteredId))
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        return { ok: response.ok, data: data };
+                    });
+                })
+                .then(function (result) {
+                    if (!result.ok) {
+                        resultBox.innerHTML = "<div class='not-found-card'>" +
+                            escapeHtml(result.data.error || "No record found for this National ID.") +
+                            "</div>";
+                        resultBox.style.display = "block";
+                        return;
+                    }
+
+                    const record = result.data;
+                    resultBox.innerHTML =
+                        "<div class='result-card'>" +
+                        "<div class='result-header'>" +
+                        "<h3>" + escapeHtml(record.FULL_NAME) + "</h3>" +
+                        "<span class='result-badge'>Record Found</span>" +
+                        "</div>" +
+                        "<table class='result-table'>" +
+                        "<tr><td>National ID</td><td>" + escapeHtml(record.NATIONAL_ID) + "</td></tr>" +
+                        "<tr><td>Mobile</td><td>" + escapeHtml(record.MOBILE_NUMBER) + "</td></tr>" +
+                        "<tr><td>Region</td><td>" + escapeHtml(record.REGION) + "</td></tr>" +
+                        "<tr><td>City</td><td>" + escapeHtml(record.CITY) + "</td></tr>" +
+                        "<tr><td>District</td><td>" + escapeHtml(record.DISTRICT) + "</td></tr>" +
+                        "<tr><td>Street</td><td>" + escapeHtml(record.STREET) + "</td></tr>" +
+                        "</table>" +
+                        "</div>";
+                    resultBox.style.display = "block";
+                })
+                .catch(function (err) {
+                    console.error(err);
+                    resultBox.innerHTML = "<div class='not-found-card'>Could not reach the server. Is the backend running?</div>";
+                    resultBox.style.display = "block";
+                })
+                .finally(function () {
+                    searchBtn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>

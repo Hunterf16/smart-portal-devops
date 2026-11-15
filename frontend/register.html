@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — SAUDI ENERGE (SE)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"> 
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+        <img src="images/logo new.png" alt="Saudi Energy Company Logo">
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="register.html">Register</a>
+            <a href="search.html">Search</a>
+        </nav>
+    
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Registration</span>
+    <p>Enter the details below. They are saved automatically and can be searched immediately using the National ID.</p>
+  </div>
+</section>
+
+<section style="padding-bottom:90px;">
+  <div class="container">
+    <div class="form-shell">
+      <h2>Personal &amp; address information</h2>
+      <p class="form-sub">Fields marked <span class="req">*</span> are required.</p>
+
+      <form id="regForm" novalidate>
+        <div class="form-grid">
+
+          <div class="field full" id="f-name">
+            <label for="fullName">Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. Mohammed Abdullah Al-Saud" autocomplete="name">
+            <span class="error">Please enter the full name.</span>
+          </div>
+
+          <div class="field" id="f-nid">
+            <label for="nationalId">National ID Number <span class="req">*</span></label>
+            <input type="text" id="nationalId" placeholder="10-digit ID, e.g. 1012345678" inputmode="numeric" maxlength="10">
+            <span class="error">Enter a valid 10-digit National ID.</span>
+          </div>
+
+          <div class="field" id="f-mobile">
+            <label for="mobile">Mobile Number <span class="req">*</span></label>
+            <input type="text" id="mobile" placeholder="05XXXXXXXX" inputmode="tel" maxlength="10">
+            <span class="error">Enter a valid mobile number (05XXXXXXXX).</span>
+          </div>
+
+          <div class="field" id="f-region">
+            <label for="region">Region <span class="req">*</span></label>
+            <select id="region">
+              <option value="">Select region</option>
+              <option>Riyadh</option>
+              <option>Makkah</option>
+              <option>Madinah</option>
+              <option>Eastern Province</option>
+              <option>Asir</option>
+              <option>Qassim</option>
+              <option>Tabuk</option>
+              <option>Hail</option>
+              <option>Jazan</option>
+              <option>Najran</option>
+              <option>Al Bahah</option>
+              <option>Al Jouf</option>
+              <option>Northern Borders</option>
+            </select>
+            <span class="error">Please select a region.</span>
+          </div>
+
+          <div class="field" id="f-city">
+            <label for="city">City <span class="req">*</span></label>
+            <input type="text" id="city" placeholder="e.g. Riyadh" autocomplete="address-level2">
+            <span class="error">Please enter a city.</span>
+          </div>
+
+          <div class="field" id="f-district">
+            <label for="district">District Name <span class="req">*</span></label>
+            <input type="text" id="district" placeholder="e.g. Al Olaya">
+            <span class="error">Please enter a district.</span>
+          </div>
+
+          <div class="field" id="f-street">
+            <label for="street">Street Name <span class="req">*</span></label>
+            <input type="text" id="street" placeholder="e.g. King Fahd Road">
+            <span class="error">Please enter a street name.</span>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          
+          <button type="submit" class="btn btn-primary">Save Record</button>
+          <button type="reset" class="btn btn-primary">Clear Form</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2026 Saudi Energe (SE).</span>
+      <span>SE Trainee Project</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (typeof toast !== "function") {
+    window.toast = function (message, type) {
+      alert(message);
+    };
+  }
+
+  var regForm = document.getElementById("regForm");
+
+  var formFields = {
+
+    fullName: {
+      inputBox: document.getElementById("fullName"),
+      container: document.getElementById("f-name"),
+      checkValue: function (value) {
+        return value.trim().length >= 3;
+      }
+    },
+
+    nationalId: {
+      inputBox: document.getElementById("nationalId"),
+      container: document.getElementById("f-nid"),
+      checkValue: function (value) {
+        var pattern = /^\d{10}$/;
+        return pattern.test(value.trim());
+      }
+    },
+
+    mobile: {
+      inputBox: document.getElementById("mobile"),
+      container: document.getElementById("f-mobile"),
+      checkValue: function (value) {
+        var pattern = /^0\d{9}$/;
+        return pattern.test(value.trim());
+      }
+    },
+
+    region: {
+      inputBox: document.getElementById("region"),
+      container: document.getElementById("f-region"),
+      checkValue: function (value) {
+        return value.trim().length > 0;
+      }
+    },
+
+    city: {
+      inputBox: document.getElementById("city"),
+      container: document.getElementById("f-city"),
+      checkValue: function (value) {
+        return value.trim().length >= 2;
+      }
+    },
+
+    district: {
+      inputBox: document.getElementById("district"),
+      container: document.getElementById("f-district"),
+      checkValue: function (value) {
+        return value.trim().length >= 2;
+      }
+    },
+
+    street: {
+      inputBox: document.getElementById("street"),
+      container: document.getElementById("f-street"),
+      checkValue: function (value) {
+        return value.trim().length >= 2;
+      }
+    }
+  };
+
+  function checkOneField(fieldName) {
+    var field = formFields[fieldName];
+    var isOk = field.checkValue(field.inputBox.value);
+
+    if (isOk) {
+      field.container.classList.remove("invalid");
+    } else {
+      field.container.classList.add("invalid");
+    }
+
+    return isOk;
+  }
+
+  for (var fieldName in formFields) {
+    var currentField = formFields[fieldName];
+    currentField.inputBox.addEventListener("input", function () {
+      for (var key in formFields) {
+        if (formFields[key].inputBox === this) {
+          checkOneField(key);
+        }
+      }
+    });
+    currentField.inputBox.addEventListener("change", function () {
+      for (var key in formFields) {
+        if (formFields[key].inputBox === this) {
+          checkOneField(key);
+        }
+      }
+    });
+  }
+
+  regForm.addEventListener("submit", function (event) {
+    event.preventDefault(); // stop the page from reloading
+
+    var everythingIsValid = true;
+
+    for (var fieldName in formFields) {
+      var fieldIsValid = checkOneField(fieldName);
+      if (!fieldIsValid) {
+        everythingIsValid = false;
+      }
+    }
+
+    if (!everythingIsValid) {
+      toast("Please fix the highlighted fields.", "error");
+      return;
+    }
+
+    var nationalIdValue = formFields.nationalId.inputBox.value.trim();
+
+    var payload = {
+      fullName: formFields.fullName.inputBox.value.trim(),
+      nationalId: nationalIdValue,
+      mobile: formFields.mobile.inputBox.value.trim(),
+      region: formFields.region.inputBox.value,
+      city: formFields.city.inputBox.value.trim(),
+      district: formFields.district.inputBox.value.trim(),
+      street: formFields.street.inputBox.value.trim()
+    };
+
+    var submitBtn = regForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+
+    fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          if (result.data.error && result.data.error.indexOf("already registered") !== -1) {
+            formFields.nationalId.container.classList.add("invalid");
+            var errorText = formFields.nationalId.container.querySelector(".error");
+            errorText.textContent = result.data.error;
+          }
+          toast(result.data.error || "Could not save the record.", "error");
+          return;
+        }
+
+        toast("Record saved — User ID #" + result.data.USER_ID, "ok");
+        regForm.reset();
+        for (var key in formFields) {
+          formFields[key].container.classList.remove("invalid");
+        }
+      })
+      .catch(function (err) {
+        console.error(err);
+        toast("Could not reach the server. Is the backend running?", "error");
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+      });
+  });
+
+});
+</script>
+</body>
+</html>

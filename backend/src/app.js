@@ -66,7 +66,7 @@ app.post('/api/register', registerLimiter, async (req, res, next) => {
     };
     if (f.fullName.length < 3 || f.fullName.length > 100) return res.status(400).json({ error: 'Invalid full name.' });
     if (!/^\d{10}$/.test(f.nationalId)) return res.status(400).json({ error: 'National ID must be 10 digits.' });
-    if (!/^05\d{8}$/.test(f.mobile)) return res.status(400).json({ error: 'Mobile must look like 05XXXXXXXX.' });
+    if (!/^06\d{8}$/.test(f.mobile)) return res.status(400).json({ error: 'Mobile must look like 05XXXXXXXX.' });
     if (!REGIONS.includes(f.region)) return res.status(400).json({ error: 'Invalid region.' });
     for (const k of ['city', 'district', 'street']) {
       if (f[k].length < 2 || f[k].length > 100) return res.status(400).json({ error: 'Invalid ' + k + '.' });
@@ -114,3 +114,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+

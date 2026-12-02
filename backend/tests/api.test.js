@@ -171,3 +171,22 @@ describe('Stats', () => {
     expect(Array.isArray(res.body.byRegion)).toBe(true);
   });
 });
+
+describe('Metrics', () => {
+  test('GET /metrics exposes Prometheus metrics', async () => {
+    await request(app).get('/health');
+    const res = await request(app).get('/metrics');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('http_requests_total');
+    expect(res.text).toContain('http_request_duration_seconds');
+    expect(res.text).toContain('process_cpu_user_seconds_total');
+  });
+
+  test('failed logins are counted', async () => {
+    await request(app).post('/api/auth/login')
+      .send({ username: STAFF_USER, password: 'wrong-password' });
+    const res = await request(app).get('/metrics');
+    const line = res.text.split('\n').find(l => l.startsWith('login_failures_total'));
+    expect(Number(line.split(' ')[1])).toBeGreaterThanOrEqual(1);
+  });
+});

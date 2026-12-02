@@ -1,0 +1,29 @@
+groups:
+  - name: portal
+    rules:
+      - alert: APIDown
+        expr: up{job="api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "The API is not responding"
+          description: "Prometheus has not been able to scrape the API for 30 seconds."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status_class="5xx"}[2m]))
+            / sum(rate(http_requests_total[2m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of requests are failing"
+
+      - alert: HostMemoryHigh
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server memory use is above 90%"

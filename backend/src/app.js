@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('./db');
+const metrics = require('./metrics');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) throw new Error('JWT_SECRET is not set');
@@ -14,6 +15,7 @@ const REGIONS = ['Riyadh', 'Makkah', 'Madinah', 'Eastern Province', 'Asir', 'Qas
 const app = express();
 app.set('trust proxy', 1); // behind nginx
 app.use(helmet());
+app.use(metrics.middleware);
 app.use(express.json({ limit: '10kb' }));
 
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10,
@@ -35,6 +37,9 @@ function auth(req, res, next) {
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
+// Scraped by Prometheus inside the Docker network. nginx does not proxy this path.
+app.get('/metrics', metrics.handler);
+
 app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
   try {
     const { username, password } = req.body || {};
@@ -44,7 +49,10 @@ app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     const { rows } = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
     const user = rows[0];
     const ok = user && await bcrypt.compare(password, user.password_hash);
-    if (!ok) return res.status(401).json({ error: 'Invalid username or password.' });
+    if (!ok) {
+      metrics.loginFailures.inc();
+      return res.status(401).json({ error: 'Invalid username or password.' });
+    }
     const token = jwt.sign({ id: user.id, username: user.username, role: user.role },
       JWT_SECRET, { expiresIn: '8h' });
     res.json({ token, username: user.username, role: user.role });

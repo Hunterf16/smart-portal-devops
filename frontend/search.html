@@ -18,13 +18,33 @@
             box-shadow: 0 10px 30px rgba(0, 30, 60, 0.15);
             text-align: left;
         }
-        .dashboard-shell h2 {
-            margin-top: 0;
-            color: #023f8a;
+        .dash-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+        .dashboard-shell h2 { margin-top: 0; color: #023f8a; }
+        .dashboard-shell p.dash-sub { color: #555; margin: 0 0 20px; }
+        .live-badge {
+            background: rgba(0, 201, 167, 0.15); color: #00866f; font-weight: 700; font-size: 12px;
+            padding: 5px 14px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px;
         }
-        .dashboard-shell p.dash-sub {
-            color: #555;
-            margin-bottom: 25px;
+        .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+        .kpi {
+            border-radius: 12px; padding: 18px 20px; background: #f8fbfe;
+            border: 1px solid #d6e6f2; border-top: 4px solid #0077b6;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .kpi:nth-child(2) { border-top-color: #00c9a7; }
+        .kpi:nth-child(3) { border-top-color: #023f8a; }
+        .kpi-label { color: #555; font-size: 13px; font-weight: 600; }
+        .kpi-value { color: #023f8a; font-size: 34px; font-weight: 700; line-height: 1.1; }
+        .kpi-value.kpi-small { font-size: 22px; padding-top: 8px; }
+        .chart-title { color: #023f8a; margin: 0 0 14px; font-size: 16px; }
+        .bar-row { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .bar-label { color: #023f8a; font-weight: 600; font-size: 14px; }
+        .bar-track { background: #eef4f9; border-radius: 50px; height: 18px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, #0077b6, #00c9a7); transition: width 0.6s ease; }
+        .bar-count { color: #333; font-weight: 700; text-align: right; }
+        @media (max-width: 700px) {
+            .kpi-row { grid-template-columns: 1fr; }
+            .bar-row { grid-template-columns: 110px 1fr 32px; }
         }
     </style>
 </head>
@@ -68,9 +88,20 @@
             </div>
 
             <div id="dashboardBox" class="dashboard-shell">
-                <h2>Registration overview</h2>
-                <p class="dash-sub" id="statsTotal">Loading...</p>
-                <table class="result-table" id="statsTable"></table>
+                <div class="dash-head">
+                    <div>
+                        <h2>Registration overview</h2>
+                        <p class="dash-sub" id="statsUpdated">Loading...</p>
+                    </div>
+                    <span class="live-badge">Live</span>
+                </div>
+                <div class="kpi-row">
+                    <div class="kpi"><span class="kpi-label">Registered customers</span><span class="kpi-value" id="kpiTotal">&ndash;</span></div>
+                    <div class="kpi"><span class="kpi-label">Regions covered</span><span class="kpi-value" id="kpiRegions">&ndash;</span></div>
+                    <div class="kpi"><span class="kpi-label">Top region</span><span class="kpi-value kpi-small" id="kpiTop">&ndash;</span></div>
+                </div>
+                <h3 class="chart-title">Customers by region</h3>
+                <div id="regionChart"></div>
             </div>
         </div>
     </section>
@@ -116,20 +147,31 @@
                 .replace(/>/g, "&gt;");
         }
 
+        function renderStats(stats) {
+            var rows = stats.byRegion || [];
+            var max = rows.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
+            document.getElementById("kpiTotal").textContent = stats.total;
+            document.getElementById("kpiRegions").textContent = rows.length;
+            document.getElementById("kpiTop").textContent = rows.length ? rows[0].region + " (" + rows[0].count + ")" : "\u2013";
+            document.getElementById("regionChart").innerHTML = rows.length ? rows.map(function (r) {
+                var pct = max ? Math.max(3, Math.round(100 * r.count / max)) : 0;
+                return "<div class='bar-row'><span class='bar-label'>" + escapeHtml(r.region) + "</span>" +
+                    "<div class='bar-track'><div class='bar-fill' style='width:" + pct + "%'></div></div>" +
+                    "<span class='bar-count'>" + Number(r.count) + "</span></div>";
+            }).join("") : "<p class='dash-sub'>No registrations yet.</p>";
+            document.getElementById("statsUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+        }
+
         function loadStats() {
             authFetch("/api/stats")
                 .then(function (r) { return r.json(); })
-                .then(function (s) {
-                    document.getElementById("statsTotal").textContent = s.total + " registered customers";
-                    document.getElementById("statsTable").innerHTML = s.byRegion.map(function (r) {
-                        return "<tr><td>" + escapeHtml(r.region) + "</td><td>" + r.count + "</td></tr>";
-                    }).join("");
-                })
+                .then(renderStats)
                 .catch(function () {
-                    document.getElementById("statsTotal").textContent = "Could not load statistics.";
+                    document.getElementById("statsUpdated").textContent = "Could not load statistics.";
                 });
         }
         loadStats();
+        setInterval(loadStats, 30000);
 
         document.getElementById("searchBtn").addEventListener("click", function () {
             const enteredId = document.getElementById("searchId").value.trim();
